@@ -30,16 +30,18 @@ export async function init() {
   printBanner();
 
   const detection = detectProject();
+
+  // Resolve API token — browser login flow, silent refresh, or TRUSTA_API_TOKEN env override.
+  // Done before the prompter opens stdin, so a no-browser sign-in can read the pasted address.
+  printStep('Authenticating...');
+  const token = await resolveToken();
+  printSuccess('Authenticated.');
+
   const prompter = createPrompter();
 
   try {
     const apiUrl = API_URL;
     const appUrl = APP_URL;
-
-    // Resolve API token — browser login flow, silent refresh, or TRUSTA_API_TOKEN env override
-    printStep('Authenticating...');
-    const token = await resolveToken();
-    printSuccess('Authenticated.');
 
     const transport: CliApiTransport = { baseUrl: apiUrl, token };
 
